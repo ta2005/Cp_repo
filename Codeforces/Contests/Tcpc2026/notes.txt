@@ -1,0 +1,5 @@
+A:pref with with precomp range quer
+B:geo 
+C:range queries
+D:NT
+E:linear alg
