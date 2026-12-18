@@ -29,22 +29,38 @@ ll lcm(ll a, ll b) { return (a * b) / gcd(a, b); }
 using clk = chrono::high_resolution_clock;
 // }}}
 
+
+vector<int>dp(3e5+7);
+vector<int>sz(3e5+7);
+void dfs(int p, int q,vector<vector<int>>&adj){
+    sz[p]=1,dp[p]=0; int s=0;
+    for (auto it : adj[p]) if (it!=q)
+    {
+        dfs(it,p,adj); s+=dp[it];
+        sz[p]+=sz[it];
+    }
+    for (auto it : adj[p]) if (it!=q)
+    {
+        dp[p]=max(dp[p],s-dp[it]+sz[it]-1);
+    }
+}
+
 void solve() {
     int n;
     cin>>n;
     vector<vector<int>>v(n);
-    for(int i=0;i<n;i++){
+    for(int i=0;i<(n-1);i++){
 	int a,b;
 	cin>>a>>b;
 	--a;--b;
 	v[a].pb(b);
 	v[b].pb(a);
     }
+    dfs(0,-1,v);
+    cout<<dp[0]<<endl;
     // i is the op to be done now 
     // after i ops all nodes with height 
     // equal to i are infected 
-    for(int i=0;i<n;i++){
-    }
 }
 
 int32_t main() {
