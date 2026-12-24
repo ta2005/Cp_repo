@@ -34,72 +34,92 @@ ll lcm(ll a, ll b) { return (a * b) / gcd(a, b); }
 using clk = chrono::high_resolution_clock;
 // }}}
 
+void solve() {
+    int n, k;
+    cin >> n >> k;
+    vector<int> v(n);
+    for (int i = 0; i < n; i++) {
+        cin >> v[i];
+    }
+    // now let us just count the nbr of coins
+    // this is 2d dp where dp[i][j] = x
+    // aka can we create the sum j using a subset of
+    // coins i
+    //   vector<pair<int, vector<vector<int>>>> dp(k + 1);
+    //   dp[0].fi = 1;
+    //   dp[0].se = {{0}};
+    //   // nwo i want to get all the sum?
+    //   for (int i = 0; i < n; i++) {
+    //       for (int j = k; j >= v[i]; j--) {
+    //           // now for each sum that reaches we want to keep track for the
+    //           coins
+    //           // that got us there so dp[i][j] is now the nbr of ways for
+    //           form a
+    //           // susset whose sum is i with 1..j coins we must keep track of
+    //           how
+    //           // we got there well at the least the sum addition so let us
+    //           just
+    //           // say that we have in the first exampe: 2 6 : poss sum are 0 2
+    //           6 8
+    //           // after adding the 10:  we add 0 10 2 6 8  (maybe this is some
+    //           sort
+    //           // of huffman coding??)
+    //           if (dp[j - v[i]].fi != 0) {
+    // println("{} {}",j,v[i]);
+    //               dp[j].fi += dp[j - v[i]].fi;
+    // auto x1=dp[j - v[i]].se;
+    //               for (int x = 0; x < (int)(x1.size()); x++) {
+    //                   x1[x].pb(v[i]);
+    //               }
+    //               dp[j].se.append_range(x1);
+    //               // dp[j].se.pb
+    //               // now we push back
+    //           }
+    //           // this is the nbr of sums
+    //       }
+    //   }
+    vector<vector<bool>> dp(k + 1, vector<bool>(k + 1, false));
+    dp[0][0] = true;
+
+    for (int c : v) {
+        for (int j = k; j >= c; j--) {
+            for (int x = 0; x <= j; x++) {
+                if (dp[j - c][x])
+                    dp[j][x] = true;
+                if (x >= c && dp[j - c][x - c])
+                    dp[j][x] = true;
+            }
+        }
+    }
+
+    vector<int> ans;
+    for (int x = 0; x <= k; x++) {
+        if (dp[k][x])
+            ans.push_back(x);
+    }
+    cout << ans.size() << '\n';
+    for (int x : ans)
+        cout << x << ' ';
+    cout << '\n';
+    // println("{}", dp[k].se);
+}
+
 int32_t main() {
     ios_base::sync_with_stdio(false);
     cin.tie(NULL);
-    auto start = clk::now();
 #ifndef ONLINE_JUDGE
-    freopen("in.txt", "r", stdin);
+    freopen("the_values_you_can_make.in", "r", stdin);
+    auto start = clk::now();
 #endif
     int t = 1;
     // cin >> t;
     while (t--) {
-        // i will now start using solve
-        int n, k;
-        cin >> n >> k;
-        vector<int> v(n);
-        for (int i = 0; i < n; i++) {
-            cin >> v[i];
-        }
-        // int s=ranges::fold_left(v,0,[](auto x,auto y){return x+y;});
-        // dp[i][j] means that sum j is reachable
-        // using a subset of j
-        // i stole this from the book
-        vector<int> first(k + 1);
-        vector<vector<int>> dp(k + 2);
-        for (int i = 0; i < n; i++) {
-            dp[v[i]].pb(i);
-        }
-        for (int i = 2; i <= n; i++) {
-            for (int j = k;j>=v[i-1];j--) {
-                // dp[j].insert(prev[j].begin(), prev[j].end());
-            }
-        }
-        println("{}", dp);
-		//       set<int> res;
-		//       for (auto &i : dp) {
-		//           if (i.empty())
-		//               continue;
-		//           vector<int> tmp(i.begin(), i.end());
-		//           vector<int> dp1(k + 1);
-		//           dp1[0] = 1;
-		//           for (int c = 1; c <= (int)tmp.size(); c++) {
-		//               auto prev = dp1;
-		// int val=v[tmp[c-1]];
-		//               for (int j = 0; j < (k + 1); j++) {
-		//                   dp1[j] += prev[j];
-		//                   if ((j - val) >= 0) {
-		//                       dp1[j] += dp1[j - val];
-		//                   }
-		//               }
-		//           }
-		//           for (int c = 0; c < (k + 1); c++) {
-		//               if (dp1[c] != 0) {
-		//                   res.insert(c);
-		//               }
-		//           }
-		//       }
-		//       cout << res.size() << endl;
-		//       for (auto i : res) {
-		//           cout << i << ' ';
-		//       }
+        solve();
     }
-    auto end = clk::now();
 #ifndef ONLINE_JUDGE
+    auto end = clk::now();
     cout << chrono::duration_cast<chrono::milliseconds>(end - start).count()
          << " ms\n";
 #endif
     return 0;
 }
-
-// 6 18 5 6 1 10 12 2
